@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_URL = 'http://localhost:8000/analyze';
+const API_URL = 'http://localhost:8003/analyze';
 
 export const fetchAnalysis = async () => {
   try {

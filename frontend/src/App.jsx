@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import './styles/dashboard.css';
 import TranscriptBox from './components/TranscriptBox';
 import SentimentBox from './components/SentimentBox';
@@ -22,24 +22,30 @@ function App() {
   const [sentimentHistory, setSentimentHistory] = useState([]);
   const [isMonitoring, setIsMonitoring] = useState(false);
 
-  const handleStartMonitoring = async () => {
+  const handleStartMonitoring = () => {
     setIsMonitoring(true);
-    setTranscript('Connecting to call stream...');
-
-    try {
-      const data = await fetchAnalysis();
-
-      if (data) {
-        updateDashboard(data);
-      } else {
-        console.log("Using Mock Data");
-        updateDashboard(mockAnalysisData);
-      }
-    } catch (e) {
-      console.log("Using Mock Data (Fallback)");
-      updateDashboard(mockAnalysisData);
-    }
+    setTranscript('Listening...');
   };
+
+  // Poll backend every 2 seconds when monitoring is active
+  useEffect(() => {
+    let intervalId;
+
+    if (isMonitoring) {
+      intervalId = setInterval(async () => {
+        try {
+          const data = await fetchAnalysis();
+          if (data) {
+            updateDashboard(data);
+          }
+        } catch (e) {
+          console.error("Polling error:", e);
+        }
+      }, 2000);
+    }
+
+    return () => clearInterval(intervalId);
+  }, [isMonitoring]);
 
   const updateDashboard = (data) => {
     setTranscript(data.transcript);
